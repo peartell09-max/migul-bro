@@ -1,13 +1,13 @@
 --[[
-    MIGUL PRO – Bounty Hunter V1.2
+    MIGUL PRO – Bounty Hunter V1.2.1
     Blox Fruits • Delta VNG • Clean iOS Style
 ]]
 
-local Players          = game:GetService("Players")
-local RunService       = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local TweenService     = game:GetService("TweenService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players             = game:GetService("Players")
+local RunService          = game:GetService("RunService")
+local UserInputService    = game:GetService("UserInputService")
+local TweenService        = game:GetService("TweenService")
+local ReplicatedStorage   = game:GetService("ReplicatedStorage")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 
 local LP     = Players.LocalPlayer
@@ -21,14 +21,11 @@ local FOV_COLORS = {
     { Name = "Vàng",       Color = Color3.fromRGB(245, 175, 35) },
 }
 
--- ==========================================================
---  STATE
--- ==========================================================
 local State = {
-    Theme     = "Light",
-    Size      = 1.0,
-    Alpha     = 0.96,
-    FOV       = 150,
+    Theme         = "Light",
+    Size          = 1.0,
+    Alpha         = 1.0,
+    FOV           = 150,
     FOVColorIndex = 1,
 
     ESP = {
@@ -71,28 +68,25 @@ local State = {
         RaceV4 = false,
     },
     Defaults = {
-        Theme = "Light",
-        Size = 1.0,
-        Alpha = 0.96,
-        FOV = 150,
+        Theme         = "Light",
+        Size          = 1.0,
+        Alpha         = 1.0,
+        FOV           = 150,
         FOVColorIndex = 1,
     },
 }
 
--- ==========================================================
---  THEME
--- ==========================================================
 local Themes = {
     Light = {
-        Bg         = Color3.fromRGB(246, 248, 252),
+        Bg         = Color3.fromRGB(245, 247, 252),
         BgTab      = Color3.fromRGB(255, 255, 255),
         BgCard     = Color3.fromRGB(255, 255, 255),
-        Stroke     = Color3.fromRGB(218, 224, 236),
+        Stroke     = Color3.fromRGB(216, 222, 235),
         Text       = Color3.fromRGB(24, 28, 38),
-        SubText    = Color3.fromRGB(115, 124, 142),
+        SubText    = Color3.fromRGB(110, 120, 138),
         Accent     = Color3.fromRGB(58, 123, 255),
         ToggleOn   = Color3.fromRGB(52, 199, 89),
-        ToggleOff  = Color3.fromRGB(214, 219, 230),
+        ToggleOff  = Color3.fromRGB(210, 216, 228),
         CardBorder = Color3.fromRGB(228, 233, 244),
     },
     Dark = {
@@ -118,32 +112,29 @@ local function GetFOVColor()
     return item.Color, item.Name
 end
 
--- ==========================================================
---  GUI PARENT & CLEANUP
--- ==========================================================
 local function GetGuiParent()
     local ok, h = pcall(function() return gethui and gethui() end)
-    if ok and h then return h end
+    if ok and typeof(h) == "Instance" then return h end
     ok, h = pcall(function() return game:GetService("CoreGui") end)
-    if ok and h then return h end
+    if ok and typeof(h) == "Instance" then return h end
     return LP:WaitForChild("PlayerGui")
 end
 
 local GuiParent = GetGuiParent()
-if GuiParent:FindFirstChild("MigulPro") then
-    GuiParent.MigulPro:Destroy()
+for _, child in ipairs(GuiParent:GetChildren()) do
+    if child.Name == "MigulPro" then
+        pcall(function() child:Destroy() end)
+    end
 end
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "MigulPro"
 ScreenGui.ResetOnSpawn = false
+ScreenGui.DisplayOrder = 999
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = GuiParent
 
--- ==========================================================
---  HELPERS
--- ==========================================================
 local function New(class, props, parent)
     local inst = Instance.new(class)
     for k, v in pairs(props or {}) do
@@ -161,7 +152,7 @@ local function Stroke(inst, color, thickness, transparency)
     return New("UIStroke", {
         Color = color or C().Stroke,
         Thickness = thickness or 1,
-        Transparency = transparency or 0.25,
+        Transparency = transparency or 0.2,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, inst)
 end
@@ -175,24 +166,22 @@ local function Pad(inst, t, b, l, r)
     }, inst)
 end
 
--- ==========================================================
---  MAIN MENU
--- ==========================================================
-local BASE_W, BASE_H = 340, 390
+local BASE_W, BASE_H = 340, 380
 
 local MainFrame = New("Frame", {
     Name = "MainFrame",
     Parent = ScreenGui,
     BackgroundColor3 = C().Bg,
-    BackgroundTransparency = 1 - State.Alpha,
+    BackgroundTransparency = 0,
     BorderSizePixel = 0,
     Size = UDim2.fromOffset(BASE_W, BASE_H),
     Position = UDim2.new(0.5, -BASE_W / 2, 0.5, -BASE_H / 2),
     ClipsDescendants = true,
     Active = true,
+    Visible = true,
 })
 Corner(MainFrame, 22)
-local MainStroke = Stroke(MainFrame, C().Stroke, 1.4, 0.2)
+local MainStroke = Stroke(MainFrame, C().Stroke, 1.4, 0.15)
 
 local TitleBar = New("Frame", {
     Parent = MainFrame,
@@ -247,7 +236,7 @@ New("TextLabel", {
     BackgroundTransparency = 1,
     Size = UDim2.new(0.65, 0, 0, 12),
     Position = UDim2.new(0, 52, 0, 26),
-    Text = "BOUNTY HUNTER • V1.2",
+    Text = "BOUNTY HUNTER • V1.2.1",
     Font = Enum.Font.GothamBold,
     TextColor3 = C().SubText,
     TextSize = 9,
@@ -269,9 +258,6 @@ local MinBtn = New("TextButton", {
 Corner(MinBtn, 14)
 Stroke(MinBtn, C().Stroke, 1, 0.35)
 
--- ==========================================================
---  SIDEBAR & PANEL
--- ==========================================================
 local Sidebar = New("Frame", {
     Parent = MainFrame,
     BackgroundColor3 = C().BgTab,
@@ -368,8 +354,10 @@ for _, id in ipairs({ "ESP", "AIM", "MOVE", "COMBAT", "AUTO", "SETTINGS" }) do
 end
 
 local Refreshers = {}
+local CurrentTab = "ESP"
 
 local function ShowPage(id)
+    CurrentTab = id
     for k, v in pairs(Pages) do
         v.Visible = (k == id)
     end
@@ -382,9 +370,6 @@ local function ShowPage(id)
     end
 end
 
--- ==========================================================
---  UI CONTROLS
--- ==========================================================
 local function Card(page, title)
     local c = New("Frame", {
         Parent = page,
@@ -486,7 +471,7 @@ end
 
 local ActiveSliderUpdater = nil
 
-local function SliderRow(parent, labelText, minV, maxV, get, set)
+local function SliderRow(parent, labelText, minV, maxV, get, set, onChanged)
     local row = New("Frame", {
         Parent = parent,
         BackgroundTransparency = 1,
@@ -547,6 +532,7 @@ local function SliderRow(parent, labelText, minV, maxV, get, set)
         local val = math.floor(minV + (maxV - minV) * pct + 0.5)
         set(val)
         sync()
+        if onChanged then onChanged(val) end
     end
 
     hitArea.InputBegan:Connect(function(input)
@@ -640,9 +626,26 @@ local function ButtonRow(parent, text, cb)
     return btn
 end
 
--- ==========================================================
---  PAGES CONTENT
--- ==========================================================
+local FOVCircle
+local FOVStroke
+
+local function ApplyMenuVisuals()
+    MainFrame.BackgroundColor3 = C().Bg
+    MainFrame.BackgroundTransparency = 1 - State.Alpha
+    TitleBar.BackgroundColor3 = C().BgTab
+    Sidebar.BackgroundColor3 = C().BgTab
+    MainStroke.Color = C().Stroke
+    MainFrame.Size = UDim2.fromOffset(BASE_W * State.Size, BASE_H * State.Size)
+    ShowPage(CurrentTab)
+    for _, fn in ipairs(Refreshers) do
+        pcall(fn)
+    end
+    if FOVCircle and FOVStroke then
+        FOVCircle.Size = UDim2.fromOffset(State.FOV * 2, State.FOV * 2)
+        FOVStroke.Color = GetFOVColor()
+    end
+end
+
 do
     local c = Card(Pages["ESP"], "ĐỊNH VỊ ĐỐI THỦ")
     ToggleRow(c, "Bật ESP",          function() return State.ESP.Enabled  end, function(v) State.ESP.Enabled  = v end)
@@ -658,22 +661,25 @@ end
 
 do
     local c = Card(Pages["AIM"], "HỖ TRỢ NGẮM")
-    ToggleRow(c, "Bật Aim Skill",           function() return State.AIM.Enabled   end, function(v) State.AIM.Enabled   = v end)
-    ToggleRow(c, "Aim võ (Melee)",          function() return State.AIM.Melee     end, function(v) State.AIM.Melee     = v end)
-    ToggleRow(c, "Aim kiếm (Sword)",        function() return State.AIM.Sword     end, function(v) State.AIM.Sword     = v end)
-    ToggleRow(c, "Aim trái (Blox Fruit)",   function() return State.AIM.Fruit     end, function(v) State.AIM.Fruit     = v end)
-    ToggleRow(c, "Aim súng (Gun)",          function() return State.AIM.Gun       end, function(v) State.AIM.Gun       = v end)
-    ToggleRow(c, "Tự đánh khi trong FOV",   function() return State.AIM.AutoSkill end, function(v) State.AIM.AutoSkill = v end)
-    ToggleRow(c, "Chỉ chọn mục tiêu FOV",   function() return State.AIM.LockInFOV end, function(v) State.AIM.LockInFOV = v end)
+    ToggleRow(c, "Bật Aim Skill",         function() return State.AIM.Enabled   end, function(v) State.AIM.Enabled   = v end)
+    ToggleRow(c, "Aim võ (Melee)",        function() return State.AIM.Melee     end, function(v) State.AIM.Melee     = v end)
+    ToggleRow(c, "Aim kiếm (Sword)",      function() return State.AIM.Sword     end, function(v) State.AIM.Sword     = v end)
+    ToggleRow(c, "Aim trái (Blox Fruit)", function() return State.AIM.Fruit     end, function(v) State.AIM.Fruit     = v end)
+    ToggleRow(c, "Aim súng (Gun)",        function() return State.AIM.Gun       end, function(v) State.AIM.Gun       = v end)
+    ToggleRow(c, "Tự đánh khi trong FOV", function() return State.AIM.AutoSkill end, function(v) State.AIM.AutoSkill = v end)
+    ToggleRow(c, "Chỉ chọn mục tiêu FOV", function() return State.AIM.LockInFOV end, function(v) State.AIM.LockInFOV = v end)
 
     local c2 = Card(Pages["AIM"], "VÒNG FOV")
     ToggleRow(c2, "Hiện vòng FOV", function() return State.AIM.ShowFOV end, function(v) State.AIM.ShowFOV = v end)
-    SliderRow(c2, "Bán kính FOV", 60, 420, function() return State.FOV end, function(v) State.FOV = v end)
+    SliderRow(c2, "Bán kính FOV", 60, 420,
+        function() return State.FOV end,
+        function(v) State.FOV = v end,
+        function() ApplyMenuVisuals() end)
     CycleRow(c2, "Màu vòng FOV",
         function() return State.FOVColorIndex end,
         #FOV_COLORS,
         function(idx) return (FOV_COLORS[idx] and FOV_COLORS[idx].Name) or "Xanh dương" end,
-        function(idx) State.FOVColorIndex = idx end)
+        function(idx) State.FOVColorIndex = idx; ApplyMenuVisuals() end)
 end
 
 do
@@ -701,11 +707,15 @@ end
 do
     local c = Card(Pages["COMBAT"], "TẤN CÔNG")
     ToggleRow(c, "Đánh nhanh", function() return State.COMBAT.FastPunch end, function(v) State.COMBAT.FastPunch = v end)
-    SliderRow(c, "Nhịp đánh (x10ms)", 5, 30, function() return math.floor(State.COMBAT.PunchSpeed * 100) end, function(v) State.COMBAT.PunchSpeed = v / 100 end)
+    SliderRow(c, "Nhịp đánh (x10ms)", 5, 30,
+        function() return math.floor(State.COMBAT.PunchSpeed * 100) end,
+        function(v) State.COMBAT.PunchSpeed = v / 100 end)
 
     local c2 = Card(Pages["COMBAT"], "TẦM ĐÁNH")
     ToggleRow(c2, "Bật mở rộng tầm", function() return State.COMBAT.LongPunch end, function(v) State.COMBAT.LongPunch = v end)
-    SliderRow(c2, "Hệ số tầm (x10)", 10, 35, function() return math.floor(State.COMBAT.RangeMulti * 10) end, function(v) State.COMBAT.RangeMulti = v / 10 end)
+    SliderRow(c2, "Hệ số tầm (x10)", 10, 35,
+        function() return math.floor(State.COMBAT.RangeMulti * 10) end,
+        function(v) State.COMBAT.RangeMulti = v / 10 end)
 end
 
 do
@@ -719,19 +729,22 @@ do
     local c = Card(Pages["SETTINGS"], "GIAO DIỆN")
     ToggleRow(c, "Chế độ tối", function() return State.Theme == "Dark" end, function(v)
         State.Theme = v and "Dark" or "Light"
-        for _, fn in ipairs(Refreshers) do pcall(fn) end
+        ApplyMenuVisuals()
     end)
-    SliderRow(c, "Kích thước menu (%)", 80, 120, function() return math.floor(State.Size * 100) end, function(v) State.Size = v / 100 end)
-    SliderRow(c, "Độ rõ menu (%)", 50, 100, function() return math.floor(State.Alpha * 100) end, function(v) State.Alpha = v / 100 end)
+    SliderRow(c, "Kích thước menu (%)", 80, 120,
+        function() return math.floor(State.Size * 100) end,
+        function(v) State.Size = v / 100 end,
+        function() ApplyMenuVisuals() end)
+    SliderRow(c, "Độ rõ menu (%)", 50, 100,
+        function() return math.floor(State.Alpha * 100) end,
+        function(v) State.Alpha = v / 100 end,
+        function() ApplyMenuVisuals() end)
     ButtonRow(c, "Khôi phục mặc định", function()
         for k, v in pairs(State.Defaults) do State[k] = v end
-        for _, fn in ipairs(Refreshers) do pcall(fn) end
+        ApplyMenuVisuals()
     end)
 end
 
--- ==========================================================
---  DRAG & MINIMIZE LOGO
--- ==========================================================
 local MiniLogo = New("TextButton", {
     Parent = ScreenGui,
     BackgroundColor3 = Color3.fromRGB(12, 26, 46),
@@ -779,11 +792,8 @@ MakeDraggable(MainFrame, TitleBar)
 local logoWasDragged = MakeDraggable(MiniLogo, MiniLogo)
 
 local function CloseMenu()
-    local w = BASE_W * State.Size
-    local h = BASE_H * State.Size
     TweenService:Create(MainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
         Size = UDim2.fromOffset(0, 0),
-        BackgroundTransparency = 1,
     }):Play()
     task.delay(0.25, function()
         MainFrame.Visible = false
@@ -802,10 +812,8 @@ local function OpenMenu()
     MiniLogo.Visible = false
     MainFrame.Visible = true
     MainFrame.Size = UDim2.fromOffset(0, 0)
-    MainFrame.BackgroundTransparency = 1
     TweenService:Create(MainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
         Size = UDim2.fromOffset(w, h),
-        BackgroundTransparency = 1 - State.Alpha,
     }):Play()
 end
 
@@ -819,9 +827,6 @@ for _, t in ipairs(TabList) do
 end
 ShowPage("ESP")
 
--- ==========================================================
---  COUNTER & FOV RING
--- ==========================================================
 local CountLabel = New("TextLabel", {
     Parent = ScreenGui,
     BackgroundColor3 = Color3.fromRGB(255, 255, 255),
@@ -837,7 +842,7 @@ local CountLabel = New("TextLabel", {
 Corner(CountLabel, 14)
 Stroke(CountLabel, Color3.fromRGB(210, 218, 232), 1, 0.25)
 
-local FOVCircle = New("Frame", {
+FOVCircle = New("Frame", {
     Parent = ScreenGui,
     BackgroundTransparency = 1,
     AnchorPoint = Vector2.new(0.5, 0.5),
@@ -846,11 +851,8 @@ local FOVCircle = New("Frame", {
     Visible = false,
 })
 Corner(FOVCircle, 999)
-local FOVStroke = Stroke(FOVCircle, GetFOVColor(), 1.8, 0.15)
+FOVStroke = Stroke(FOVCircle, GetFOVColor(), 1.8, 0.15)
 
--- ==========================================================
---  ESP SYSTEM
--- ==========================================================
 local ESPItems = {}
 
 local function FormatNumber(n)
@@ -976,9 +978,6 @@ for _, p in ipairs(Players:GetPlayers()) do CreateESP(p) end
 Players.PlayerAdded:Connect(CreateESP)
 Players.PlayerRemoving:Connect(RemoveESP)
 
--- ==========================================================
---  AIM & AUTO SKILL (KHÔNG KHÓA CAMERA CỨNG)
--- ==========================================================
 local function GetTargetInFOV()
     local vp = camera.ViewportSize
     local center = Vector2.new(vp.X * 0.5, vp.Y * 0.5)
@@ -1065,9 +1064,6 @@ task.spawn(function()
     end
 end)
 
--- ==========================================================
---  AUTO HAKI & RACE V4 (KHÔNG NHÁY LOẠN)
--- ==========================================================
 local lastKenTime = 0
 task.spawn(function()
     while task.wait(1.2) do
@@ -1100,9 +1096,6 @@ task.spawn(function()
     end
 end)
 
--- ==========================================================
---  MOVE & COMBAT (KHÔNG LƯỚT XA)
--- ==========================================================
 local flying = false
 local flyVel
 
@@ -1204,25 +1197,8 @@ LP.CharacterAdded:Connect(function(char)
     end)
 end)
 
--- ==========================================================
---  RENDER LOOP
--- ==========================================================
 RunService.RenderStepped:Connect(function()
-    local fovCol = GetFOVColor()
     FOVCircle.Visible = (State.AIM.Enabled and State.AIM.ShowFOV)
-    FOVCircle.Size = UDim2.fromOffset(State.FOV * 2, State.FOV * 2)
-    FOVStroke.Color = fovCol
-
-    if MainFrame.Visible then
-        MainFrame.BackgroundColor3 = C().Bg
-        MainFrame.BackgroundTransparency = 1 - State.Alpha
-        TitleBar.BackgroundColor3 = C().BgTab
-        Sidebar.BackgroundColor3 = C().BgTab
-        MainStroke.Color = C().Stroke
-        if not ActiveSliderUpdater then
-            MainFrame.Size = UDim2.fromOffset(BASE_W * State.Size, BASE_H * State.Size)
-        end
-    end
 
     local vp = camera.ViewportSize
     local myHrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
@@ -1291,4 +1267,4 @@ RunService.RenderStepped:Connect(function()
     CountLabel.Text = "◎ Đối thủ trên màn hình: " .. tostring(onScreenCount)
 end)
 
-print("[MIGUL PRO] V1.2 đã tải thành công")
+print("[MIGUL PRO] V1.2.1 đã tải thành công")
