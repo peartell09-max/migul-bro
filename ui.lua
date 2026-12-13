@@ -1,16 +1,11 @@
---[[
-    MIGUL PRO – Bounty Hunter V1.2.1
-    Blox Fruits • Delta VNG • Clean iOS Style
-]]
-
-local Players             = game:GetService("Players")
-local RunService          = game:GetService("RunService")
-local UserInputService    = game:GetService("UserInputService")
-local TweenService        = game:GetService("TweenService")
-local ReplicatedStorage   = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 
-local LP     = Players.LocalPlayer
+local LP = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local FOV_COLORS = {
@@ -27,7 +22,6 @@ local State = {
     Alpha         = 1.0,
     FOV           = 150,
     FOVColorIndex = 1,
-
     ESP = {
         Enabled  = true,
         Name     = true,
@@ -78,16 +72,16 @@ local State = {
 
 local Themes = {
     Light = {
-        Bg         = Color3.fromRGB(245, 247, 252),
+        Bg         = Color3.fromRGB(244, 246, 250),
         BgTab      = Color3.fromRGB(255, 255, 255),
         BgCard     = Color3.fromRGB(255, 255, 255),
-        Stroke     = Color3.fromRGB(216, 222, 235),
+        Stroke     = Color3.fromRGB(212, 218, 232),
         Text       = Color3.fromRGB(24, 28, 38),
-        SubText    = Color3.fromRGB(110, 120, 138),
+        SubText    = Color3.fromRGB(108, 118, 136),
         Accent     = Color3.fromRGB(58, 123, 255),
         ToggleOn   = Color3.fromRGB(52, 199, 89),
-        ToggleOff  = Color3.fromRGB(210, 216, 228),
-        CardBorder = Color3.fromRGB(228, 233, 244),
+        ToggleOff  = Color3.fromRGB(208, 214, 226),
+        CardBorder = Color3.fromRGB(224, 230, 242),
     },
     Dark = {
         Bg         = Color3.fromRGB(20, 23, 30),
@@ -166,7 +160,7 @@ local function Pad(inst, t, b, l, r)
     }, inst)
 end
 
-local BASE_W, BASE_H = 340, 380
+local BASE_W, BASE_H = 340, 360
 
 local MainFrame = New("Frame", {
     Name = "MainFrame",
@@ -236,7 +230,7 @@ New("TextLabel", {
     BackgroundTransparency = 1,
     Size = UDim2.new(0.65, 0, 0, 12),
     Position = UDim2.new(0, 52, 0, 26),
-    Text = "BOUNTY HUNTER • V1.2.1",
+    Text = "BOUNTY HUNTER • V1.2.2",
     Font = Enum.Font.GothamBold,
     TextColor3 = C().SubText,
     TextSize = 9,
@@ -272,8 +266,8 @@ local function AddTab(id, icon, label)
     local btn = New("TextButton", {
         Parent = Sidebar,
         BackgroundColor3 = C().BgCard,
-        Size = UDim2.new(1, -12, 0, 44),
-        Position = UDim2.new(0, 6, 0, 8 + idx * 49),
+        Size = UDim2.new(1, -12, 0, 42),
+        Position = UDim2.new(0, 6, 0, 6 + idx * 47),
         Text = "",
         BorderSizePixel = 0,
         AutoButtonColor = false,
@@ -285,18 +279,18 @@ local function AddTab(id, icon, label)
         Parent = btn,
         BackgroundTransparency = 1,
         Size = UDim2.new(1, 0, 0, 18),
-        Position = UDim2.new(0, 0, 0, 6),
+        Position = UDim2.new(0, 0, 0, 5),
         Text = icon,
         Font = Enum.Font.GothamBold,
         TextColor3 = C().Text,
-        TextSize = 14,
+        TextSize = 13,
     })
 
     local lb = New("TextLabel", {
         Parent = btn,
         BackgroundTransparency = 1,
         Size = UDim2.new(1, 0, 0, 12),
-        Position = UDim2.new(0, 0, 0, 25),
+        Position = UDim2.new(0, 0, 0, 24),
         Text = label,
         Font = Enum.Font.GothamBold,
         TextColor3 = C().SubText,
@@ -316,7 +310,7 @@ AddTab("SETTINGS", "⚙", "CÀI ĐẶT")
 local Panel = New("Frame", {
     Parent = MainFrame,
     BackgroundColor3 = C().Bg,
-    BackgroundTransparency = 1,
+    BackgroundTransparency = 0,
     BorderSizePixel = 0,
     Size = UDim2.new(1, -72, 1, -50),
     Position = UDim2.new(0, 72, 0, 50),
@@ -326,8 +320,8 @@ local Panel = New("Frame", {
 local Scroll = New("ScrollingFrame", {
     Parent = Panel,
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, -12, 1, -12),
-    Position = UDim2.new(0, 6, 0, 6),
+    Size = UDim2.new(1, -10, 1, -10),
+    Position = UDim2.new(0, 5, 0, 5),
     CanvasSize = UDim2.new(0, 0, 0, 0),
     AutomaticCanvasSize = Enum.AutomaticSize.Y,
     ScrollBarThickness = 3,
@@ -632,6 +626,7 @@ local FOVStroke
 local function ApplyMenuVisuals()
     MainFrame.BackgroundColor3 = C().Bg
     MainFrame.BackgroundTransparency = 1 - State.Alpha
+    Panel.BackgroundColor3 = C().Bg
     TitleBar.BackgroundColor3 = C().BgTab
     Sidebar.BackgroundColor3 = C().BgTab
     MainStroke.Color = C().Stroke
@@ -825,7 +820,9 @@ for _, t in ipairs(TabList) do
         ShowPage(t.id)
     end)
 end
+
 ShowPage("ESP")
+ApplyMenuVisuals()
 
 local CountLabel = New("TextLabel", {
     Parent = ScreenGui,
@@ -1266,5 +1263,3 @@ RunService.RenderStepped:Connect(function()
     CountLabel.Visible = (State.ESP.Enabled and State.ESP.Count)
     CountLabel.Text = "◎ Đối thủ trên màn hình: " .. tostring(onScreenCount)
 end)
-
-print("[MIGUL PRO] V1.2.1 đã tải thành công")
